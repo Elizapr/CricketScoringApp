@@ -1,0 +1,113 @@
+@using CricketScoringApp.Models.Account
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Create an account";
+}
+
+<div class="container">
+    <div class="row py-5 mt-4 align-items-center">
+        <div class="col-md-5 pe-lg-5 mb-5 mb-md-0">
+            <img src="https://bootstrapious.com/i/snippets/sn-registeration/illustration.svg" alt=""
+                 class="img-fluid mb-3 d-none d-md-block">
+            <h1>Create an Account</h1>
+        </div>
+
+        <div class="col-md-7 col-lg-6 ms-auto">
+            <form asp-controller="Account" asp-action="Register" method="post" novalidate autocomplete="off"
+                  x-data="registerForm()" x-on:submit="validate($event)">
+
+                <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                <div class="row">
+                    <div class="col-lg-6 mb-3">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="fa fa-user text-muted"></i></span>
+                            <input asp-for="FirstName" class="form-control" placeholder="First Name"
+                                   x-bind:class="{ 'is-invalid': errors.FirstName }" />
+                        </div>
+                        <div class="text-danger small" x-show="errors.FirstName" x-text="errors.FirstName"
+                             style="display:none"></div>
+                        <span asp-validation-for="FirstName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-lg-6 mb-3">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="fa fa-user text-muted"></i></span>
+                            <input asp-for="LastName" class="form-control" placeholder="Last Name"
+                                   x-bind:class="{ 'is-invalid': errors.LastName }" />
+                        </div>
+                        <div class="text-danger small" x-show="errors.LastName" x-text="errors.LastName"
+                             style="display:none"></div>
+                        <span asp-validation-for="LastName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 mb-3">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="fa fa-envelope text-muted"></i></span>
+                            <input asp-for="Email" class="form-control" placeholder="Email Address"
+                                   x-bind:class="{ 'is-invalid': errors.Email }" />
+                        </div>
+                        <div class="text-danger small" x-show="errors.Email" x-text="errors.Email" style="display:none">
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-lg-6 mb-3">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="fa fa-lock text-muted"></i></span>
+                            <input asp-for="Password" class="form-control" placeholder="Password"
+                                   x-bind:type="showPassword ? 'text' : 'password'"
+                                   x-bind:class="{ 'is-invalid': errors.Password }" />
+                        </div>
+                        <div class="text-danger small" x-show="errors.Password" x-text="errors.Password"
+                             style="display:none"></div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-lg-6 mb-3">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="fa fa-lock text-muted"></i></span>
+                            <input asp-for="ConfirmPassword" class="form-control" placeholder="Confirm Password"
+                                   x-bind:type="showPassword ? 'text' : 'password'"
+                                   x-bind:class="{ 'is-invalid': errors.PasswordConfirmation }" />
+                        </div>
+                        <div class="text-danger small" x-show="errors.PasswordConfirmation"
+                             x-text="errors.PasswordConfirmation" style="display:none"></div>
+                        <span class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 form-check mb-3 ms-2">
+                        <input asp-for="ShowPasswords" type="checkbox" class="form-check-input" id="showPasswords"
+                               x-model="showPassword">
+                        <label asp-for="ShowPasswords" class="form-check-label" for="showPasswords">Show
+                            passwords</label>
+                        </div>
+
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary w-100 py-2" x-bind:disabled="submitting">
+                                <span class="fw-bold" x-show="!submitting">Create your account</span>
+                                <span class="fw-bold" x-show="submitting" style="display:none">Creating account...</span>
+                            </button>
+                        </div>
+
+                        <div class="col-12 d-flex align-items-center my-4">
+                            <div class="border-bottom w-100 ms-5"></div>
+                            <span class="px-2 small text-muted fw-bold">OR</span>
+                            <div class="border-bottom w-100 me-5"></div>
+                        </div>
+
+                        <div class="text-center w-100">
+                            <p class="text-muted fw-bold">
+                                Already Registered?
+                                <a asp-controller="Account" asp-action="Login" class="text-primary ms-2">Login</a>
+                            </p>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    @section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+        <script src="~/js/account-validation.js" asp-append-version="true"></script>
+    }

@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Scoreboard";
+}
+
+<h2>Scoreboard</h2>
+
+@foreach (var innings in Model)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5 class="card-title">@innings.BattingTeam</h5>
+            <p class="display-6">@innings.TotalRuns / @innings.Wickets</p>
+            <p class="text-muted">@innings.Overs overs @(innings.IsComplete ? "(innings complete)" : "")</p>
+        </div>
+    </div>
+}

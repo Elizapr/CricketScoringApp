@@ -1,0 +1,28 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace CricketScoringApp.Models
+{
+    public class DeliveryInputViewModel : IValidatableObject
+    {
+        [Range(1, int.MaxValue, ErrorMessage = "Innings is required.")]
+        public int InningsId { get; set; }
+
+        [Range(0, 7, ErrorMessage = "Runs must be between 0 and 7.")]
+        public int RunsScored { get; set; }
+        public bool IsWide { get; set; }
+        public bool IsNoBall { get; set; }
+        public bool IsWicket { get; set; }
+        public int? BatsmanId { get; set; }
+        public int? BowlerId { get; set; }
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (IsWide && IsNoBall)
+                yield return new ValidationResult("A ball cannot be both a wide and a no-ball.");
+        }
+    }
+}
