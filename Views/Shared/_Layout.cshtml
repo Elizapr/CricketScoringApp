@@ -23,11 +23,8 @@
     </header>
     @if (TempData["SuccessMessage"] is string successMessage)
     {
-        <div class="success-toast" role="status" aria-live="polite"
-             x-data="{ visible: true }"
-             x-init="setTimeout(() => visible = false, 4000)"
-             x-show="visible"
-             x-transition.opacity.duration.250ms>
+        <div class="success-toast" role="status" aria-live="polite" x-data="{ visible: true }"
+             x-init="setTimeout(() => visible = false, 4000)" x-show="visible" x-transition.opacity.duration.250ms>
             <span>@successMessage</span>
             <button type="button" class="success-toast__close" aria-label="Dismiss notification"
                     x-on:click="visible = false">&times;</button>
@@ -44,6 +41,7 @@
             &copy; 2026 - CricketScoringApp - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
     </footer>
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/axios.min.js"></script>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

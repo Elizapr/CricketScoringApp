@@ -8,6 +8,7 @@ namespace CricketScoringApp.Models
     public class InningsSummaryViewModel
     {
         public int InningsId { get; set; }
+        public int InningsNumber { get; set; }
         public string BattingTeam { get; set; } = string.Empty;
         public int TotalRuns { get; set; }
         public int Wickets { get; set; }

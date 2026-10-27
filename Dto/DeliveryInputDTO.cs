@@ -11,6 +11,8 @@ namespace CricketScoringApp.Dto
         public int RunsScored { get; set; }
         public bool IsWide { get; set; }
         public bool IsNoBall { get; set; }
+        public bool IsBye { get; set; }
+        public bool IsLegBye { get; set; }
         public bool IsWicket { get; set; }
         public int? BatsmanId { get; set; }
         public int? BowlerId { get; set; }

@@ -15,6 +15,8 @@ namespace CricketScoringApp.Models
         public int RunsScored { get; set; }
         public bool IsWide { get; set; }
         public bool IsNoBall { get; set; }
+        public bool IsBye { get; set; }
+        public bool IsLegBye { get; set; }
         public bool IsWicket { get; set; }
         public int? BatsmanId { get; set; }
         public int? BowlerId { get; set; }
@@ -23,6 +25,14 @@ namespace CricketScoringApp.Models
         {
             if (IsWide && IsNoBall)
                 yield return new ValidationResult("A ball cannot be both a wide and a no-ball.");
+            if (IsBye && IsLegBye)
+                yield return new ValidationResult("A ball cannot be both a bye and a leg bye.");
+
+            if (IsWide && (IsBye || IsLegBye))
+                yield return new ValidationResult("Runs off a wide are already counted as wides.");
+
+            if ((IsBye || IsLegBye) && RunsScored == 0)
+                yield return new ValidationResult("Enter how many byes or leg byes were run.");
         }
     }
 }

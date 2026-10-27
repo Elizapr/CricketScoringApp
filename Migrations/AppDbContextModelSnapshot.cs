@@ -55,7 +55,7 @@ namespace CricketScoringApp.Migrations
                     b.ToTable("Accounts");
                 });
 
-            modelBuilder.Entity("CricketScoringApp.Models.Delivery", b =>
+            modelBuilder.Entity("CricketScoringApp.Data.Entities.Delivery", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -71,6 +71,12 @@ namespace CricketScoringApp.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("InningsId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsBye")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsLegBye")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("IsNoBall")
@@ -99,7 +105,7 @@ namespace CricketScoringApp.Migrations
                     b.ToTable("Deliveries");
                 });
 
-            modelBuilder.Entity("CricketScoringApp.Models.Innings", b =>
+            modelBuilder.Entity("CricketScoringApp.Data.Entities.Innings", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -124,7 +130,7 @@ namespace CricketScoringApp.Migrations
                     b.ToTable("Innings");
                 });
 
-            modelBuilder.Entity("CricketScoringApp.Models.Match", b =>
+            modelBuilder.Entity("CricketScoringApp.Data.Entities.Match", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -164,7 +170,7 @@ namespace CricketScoringApp.Migrations
                     b.ToTable("Matches");
                 });
 
-            modelBuilder.Entity("CricketScoringApp.Models.Player", b =>
+            modelBuilder.Entity("CricketScoringApp.Data.Entities.Player", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -184,7 +190,7 @@ namespace CricketScoringApp.Migrations
                     b.ToTable("Players");
                 });
 
-            modelBuilder.Entity("CricketScoringApp.Models.Team", b =>
+            modelBuilder.Entity("CricketScoringApp.Data.Entities.Team", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -199,7 +205,7 @@ namespace CricketScoringApp.Migrations
                     b.ToTable("Teams");
                 });
 
-            modelBuilder.Entity("CricketScoringApp.Models.User", b =>
+            modelBuilder.Entity("CricketScoringApp.Data.Entities.User", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -221,19 +227,19 @@ namespace CricketScoringApp.Migrations
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("CricketScoringApp.Models.Delivery", b =>
+            modelBuilder.Entity("CricketScoringApp.Data.Entities.Delivery", b =>
                 {
-                    b.HasOne("CricketScoringApp.Models.Player", "Batsman")
+                    b.HasOne("CricketScoringApp.Data.Entities.Player", "Batsman")
                         .WithMany()
                         .HasForeignKey("BatsmanId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("CricketScoringApp.Models.Player", "Bowler")
+                    b.HasOne("CricketScoringApp.Data.Entities.Player", "Bowler")
                         .WithMany()
                         .HasForeignKey("BowlerId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("CricketScoringApp.Models.Innings", "Innings")
+                    b.HasOne("CricketScoringApp.Data.Entities.Innings", "Innings")
                         .WithMany("Deliveries")
                         .HasForeignKey("InningsId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -246,15 +252,15 @@ namespace CricketScoringApp.Migrations
                     b.Navigation("Innings");
                 });
 
-            modelBuilder.Entity("CricketScoringApp.Models.Innings", b =>
+            modelBuilder.Entity("CricketScoringApp.Data.Entities.Innings", b =>
                 {
-                    b.HasOne("CricketScoringApp.Models.Team", "BattingTeam")
+                    b.HasOne("CricketScoringApp.Data.Entities.Team", "BattingTeam")
                         .WithMany()
                         .HasForeignKey("BattingTeamId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("CricketScoringApp.Models.Match", "Match")
+                    b.HasOne("CricketScoringApp.Data.Entities.Match", "Match")
                         .WithMany("Innings")
                         .HasForeignKey("MatchId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -265,20 +271,20 @@ namespace CricketScoringApp.Migrations
                     b.Navigation("Match");
                 });
 
-            modelBuilder.Entity("CricketScoringApp.Models.Match", b =>
+            modelBuilder.Entity("CricketScoringApp.Data.Entities.Match", b =>
                 {
-                    b.HasOne("CricketScoringApp.Models.User", "CreatedByUser")
+                    b.HasOne("CricketScoringApp.Data.Entities.User", "CreatedByUser")
                         .WithMany()
                         .HasForeignKey("CreatedByUserId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("CricketScoringApp.Models.Team", "TeamA")
+                    b.HasOne("CricketScoringApp.Data.Entities.Team", "TeamA")
                         .WithMany()
                         .HasForeignKey("TeamAId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("CricketScoringApp.Models.Team", "TeamB")
+                    b.HasOne("CricketScoringApp.Data.Entities.Team", "TeamB")
                         .WithMany()
                         .HasForeignKey("TeamBId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -291,9 +297,9 @@ namespace CricketScoringApp.Migrations
                     b.Navigation("TeamB");
                 });
 
-            modelBuilder.Entity("CricketScoringApp.Models.Player", b =>
+            modelBuilder.Entity("CricketScoringApp.Data.Entities.Player", b =>
                 {
-                    b.HasOne("CricketScoringApp.Models.Team", "Team")
+                    b.HasOne("CricketScoringApp.Data.Entities.Team", "Team")
                         .WithMany("Players")
                         .HasForeignKey("TeamId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -302,17 +308,17 @@ namespace CricketScoringApp.Migrations
                     b.Navigation("Team");
                 });
 
-            modelBuilder.Entity("CricketScoringApp.Models.Innings", b =>
+            modelBuilder.Entity("CricketScoringApp.Data.Entities.Innings", b =>
                 {
                     b.Navigation("Deliveries");
                 });
 
-            modelBuilder.Entity("CricketScoringApp.Models.Match", b =>
+            modelBuilder.Entity("CricketScoringApp.Data.Entities.Match", b =>
                 {
                     b.Navigation("Innings");
                 });
 
-            modelBuilder.Entity("CricketScoringApp.Models.Team", b =>
+            modelBuilder.Entity("CricketScoringApp.Data.Entities.Team", b =>
                 {
                     b.Navigation("Players");
                 });

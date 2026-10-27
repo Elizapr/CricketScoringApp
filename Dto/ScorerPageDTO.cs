@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 namespace CricketScoringApp.Dto
 {
-    public class ScorePageDTO
+    public class ScorerPageDTO
     {
         public int InningsId { get; set; }
         public int InningsNumber { get; set; }

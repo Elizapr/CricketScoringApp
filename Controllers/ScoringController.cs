@@ -1,8 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using CricketScoringApp.Dto;
+using CricketScoringApp.Models;
 using CricketScoringApp.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -18,36 +15,71 @@ namespace CricketScoringApp.Controllers
             _scoring = scoring;
         }
 
-        public IActionResult Index()
+        // /Scoring/Score/1
+        [HttpGet]
+        public async Task<IActionResult> Score(int id)
         {
-            return View();
+            var page = await _scoring.GetScorerPageAsync(id);
+            return page == null ? NotFound() : View(page.ToViewModel());
         }
 
         [HttpPost]
-        public async Task<IActionResult> RecordDelivery(DeliveryInput input)
+        public async Task<IActionResult> RecordDelivery([FromBody] DeliveryInputViewModel model)
         {
+            if (!ModelState.IsValid)
+            {
+                var message = ModelState.Values
+                    .SelectMany(v => v.Errors) // Combines error collections from all propoerties into one sequence
+                    .Select(e => e.ErrorMessage) // extreacts the error messages
+                    .FirstOrDefault(); // gets the first error message, or null if none exists.
+                return BadRequest(new { error = message ?? "Invalid delivery." });
+            }
+
             try
             {
-                return Json(await _scoring.RecordDelivery(input));
+                var summary = await _scoring.RecordDeliveryAsync(model.ToDto());
+                return Json(summary.ToViewModel());
             }
-            catch (InvalidOperationException ex)
-            {
-                return BadRequest(ex.Message);
-            }
+            catch (InvalidOperationException ex) { return BadRequest(new { error = ex.Message }); }
         }
 
         [HttpPost]
-        public async Task<IActionResult> UndoDelivery(int inningsId)
+        public async Task<IActionResult> Undo(int inningsId)
         {
-            try
-            {
-                return Json(await _scoring.UndoLastDeliveryAsync(inningsId));
-            }
-            catch (InvalidOperationException ex)
-            {
-                return BadRequest(ex.Message);
-            }
+            try { return Json((await _scoring.UndoLastDeliveryAsync(inningsId)).ToViewModel()); }
+            catch (InvalidOperationException ex) { return BadRequest(new { error = ex.Message }); }
         }
+
+        // public IActionResult Index()
+        // {
+        //     return View();
+        // }
+
+        // [HttpPost]
+        // public async Task<IActionResult> RecordDelivery(DeliveryInputDTO input)
+        // {
+        //     try
+        //     {
+        //         return Json(await _scoring.RecordDelivery(input));
+        //     }
+        //     catch (InvalidOperationException ex)
+        //     {
+        //         return BadRequest(ex.Message);
+        //     }
+        // }
+
+        // [HttpPost]
+        // public async Task<IActionResult> UndoDelivery(int inningsId)
+        // {
+        //     try
+        //     {
+        //         return Json(await _scoring.UndoLastDeliveryAsync(inningsId));
+        //     }
+        //     catch (InvalidOperationException ex)
+        //     {
+        //         return BadRequest(ex.Message);
+        //     }
+        // }
 
 
     }
