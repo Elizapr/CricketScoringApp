@@ -20,7 +20,17 @@ namespace CricketScoringApp.Controllers
         public async Task<IActionResult> Score(int id)
         {
             var page = await _scoring.GetScorerPageAsync(id);
-            return page == null ? NotFound() : View(page.ToViewModel());
+            if (page == null) return NotFound();
+            if (page.Innings.Count == 0) return NotFound("This match has no innings yet.");
+
+            return View(page.ToViewModel());
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> StartSecondInnings(int inningsId)
+        {
+            try { return Json((await _scoring.StartSecondInningsAsync(inningsId)).ToViewModel()); }
+            catch (InvalidOperationException ex) { return BadRequest(new { error = ex.Message }); }
         }
 
         [HttpPost]
@@ -49,6 +59,12 @@ namespace CricketScoringApp.Controllers
             try { return Json((await _scoring.UndoLastDeliveryAsync(inningsId)).ToViewModel()); }
             catch (InvalidOperationException ex) { return BadRequest(new { error = ex.Message }); }
         }
+
+        [HttpPost]
+        public async Task<IActionResult> ResetMatch(int matchId) =>
+            await _scoring.ResetMatchAsync(matchId)
+                ? RedirectToAction(nameof(Score), new { id = matchId })
+                : NotFound();
 
         // public IActionResult Index()
         // {

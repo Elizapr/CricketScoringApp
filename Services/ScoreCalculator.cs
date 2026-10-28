@@ -33,6 +33,7 @@ namespace CricketScoringApp.Services
         {
             InningsId = innings.Id,
             InningsNumber = innings.InningsNumber,
+            BattingTeamId = innings.BattingTeamId,
             BattingTeam = innings.BattingTeam?.Name ?? string.Empty,
             TotalRuns = Runs(innings),
             Wickets = Wickets(innings),

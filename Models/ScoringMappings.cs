@@ -32,6 +32,7 @@ namespace CricketScoringApp.Models
             {
                 InningsId = dto.InningsId,
                 InningsNumber = dto.InningsNumber,
+                BattingTeamId = dto.BattingTeamId,
                 BattingTeam = dto.BattingTeam,
                 TotalRuns = dto.TotalRuns,
                 Wickets = dto.Wickets,
@@ -41,17 +42,31 @@ namespace CricketScoringApp.Models
             };
         }
 
+        public static TeamPlayersViewModel ToViewModel(this TeamPlayersDTO dto)
+        {
+            return new TeamPlayersViewModel
+            {
+                Id = dto.Id,
+                Name = dto.Name,
+                Players = dto.Players
+                    .Select(p => new PlayerOptionViewModel { Id = p.Id, Name = p.Name })
+                    .ToList()
+            };
+        }
+
         public static ScorerPageViewModel ToViewModel(this ScorerPageDTO dto) => new()
         {
-            InningsId = dto.InningsId,
-            InningsNumber = dto.InningsNumber,
+            // InningsId = dto.InningsId,
+            // InningsNumber = dto.InningsNumber,
             MatchId = dto.MatchId,
-            BattingTeam = dto.BattingTeam,
-            BowlingTeam = dto.BowlingTeam,
+            // BattingTeam = dto.BattingTeam,
+            // BowlingTeam = dto.BowlingTeam,
             OversLimit = dto.OversLimit,
-            Summary = dto.Summary.ToViewModel(),
-            Batters = dto.Batters.Select(p => new PlayerOptionViewModel { Id = p.Id, Name = p.Name }).ToList(),
-            Bowlers = dto.Bowlers.Select(p => new PlayerOptionViewModel { Id = p.Id, Name = p.Name }).ToList()
+            Innings = dto.Innings.Select(i => i.ToViewModel()).ToList(),
+            Teams = dto.Teams.Select(t => t.ToViewModel()).ToList()
+            // Summary = dto.Summary.ToViewModel(),
+            // Batters = dto.Batters.Select(p => new PlayerOptionViewModel { Id = p.Id, Name = p.Name }).ToList(),
+            // Bowlers = dto.Bowlers.Select(p => new PlayerOptionViewModel { Id = p.Id, Name = p.Name }).ToList()
         };
     }
 }

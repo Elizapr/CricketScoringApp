@@ -1,6 +1,6 @@
 @model CricketScoringApp.Models.ScorerPageViewModel
 @{
-    ViewData["Title"] = $"Scoring: {Model.BattingTeam}";
+    ViewData["Title"] = "Scoring";
 }
 
 @Html.AntiForgeryToken()
@@ -9,29 +9,40 @@
 
     <div class="d-flex justify-content-between align-items-start mb-3">
         <div>
-            <h1 class="h4 mb-0">@Model.BattingTeam batting</h1>
-            <div class="text-muted small">vs @Model.BowlingTeam · Innings @Model.InningsNumber · @Model.OversLimit overs
+            <h1 class="h4 mb-0" x-text="matchTitle"></h1>
+            <div class="text-muted small" x-text="'Innings ' + active.inningsNumber + ' · ' + oversLimit + ' overs'">
             </div>
         </div>
-        <span class="badge text-bg-danger" x-show="!summary.isComplete">Live</span>
-        <span class="badge text-bg-secondary" x-show="summary.isComplete" style="display:none">Innings complete</span>
+        <span class="badge text-bg-danger" x-show="!matchOver">Live</span>
+        <span class="badge text-bg-secondary" x-show="matchOver" style="display:none">Match complete</span>
     </div>
 
-    <div class="card mb-3">
-        <div class="card-body">
-            <div class="d-flex align-items-baseline gap-3">
-                <span class="display-4 fw-bold" x-text="summary.totalRuns + '/' + summary.wickets"></span>
-                <span class="fs-4 text-muted" x-text="summary.overs + ' / ' + oversLimit + ' ov'"></span>
-                <span class="small text-muted" x-text="'RR ' + summary.runRate.toFixed(2)"></span>
-            </div>
-            <div class="d-flex flex-wrap gap-1 mt-2" style="min-height: 1.75rem">
-                <span class="small text-muted me-2 align-self-center">This over</span>
-                <template x-for="(ball, i) in summary.thisOver" x-bind:key="i">
-                    <span class="badge rounded-pill" x-bind:class="ballClass(ball)"
-                          x-text="ball === '0' ? '•' : ball"></span>
-                </template>
+    <template x-for="inn in innings" x-bind:key="inn.inningsId">
+        <div class="card mb-2" x-bind:class="{ 'border-primary': inn.inningsId === active.inningsId && !matchOver }">
+            <div class="card-body py-2">
+                <div class="d-flex justify-content-between align-items-baseline">
+                    <span class="fw-semibold" x-text="inn.battingTeam"></span>
+                    <span class="small text-muted" x-text="'Innings ' + inn.inningsNumber"></span>
+                </div>
+                <div class="d-flex align-items-baseline gap-3">
+                    <span class="display-6 fw-bold" x-text="inn.totalRuns + '/' + inn.wickets"></span>
+                    <span class="fs-5 text-muted" x-text="inn.overs + ' / ' + oversLimit + ' ov'"></span>
+                    <span class="small text-muted" x-text="'RR ' + inn.runRate.toFixed(2)"></span>
+                </div>
             </div>
         </div>
+    </template>
+
+    <div class="alert alert-info py-2" x-show="active.target != null && !matchOver" style="display:none">
+        <strong x-text="'Target ' + active.target"></strong>
+        <span class="ms-2" x-text="needText"></span>
+    </div>
+
+    <div class="d-flex flex-wrap gap-1 mb-3" style="min-height: 1.75rem">
+        <span class="small text-muted me-2 align-self-center">This over</span>
+        <template x-for="(ball, i) in active.thisOver" x-bind:key="i">
+            <span class="badge rounded-pill" x-bind:class="ballClass(ball)" x-text="ball === '0' ? '•' : ball"></span>
+        </template>
     </div>
 
     <div class="row g-2 mb-3">
@@ -55,18 +66,18 @@
         </div>
     </div>
 
-    <div class="btn-group w-100 mb-1" role="group">
+    <div class="btn-group w-100 mb-2" role="group">
         <button type="button" class="btn btn-outline-warning" x-bind:class="{ active: wide }"
-                x-on:click="toggleWide()">Wd</button>
+                x-on:click="toggleWide()">Wide</button>
         <button type="button" class="btn btn-outline-warning" x-bind:class="{ active: noBall }"
-                x-on:click="toggleNoBall()">Nb</button>
-        <button type="button" class="btn btn-outline-warning" x-bind:class="{ active: bye }"
-                x-on:click="toggleBye()">B</button>
-        <button type="button" class="btn btn-outline-warning" x-bind:class="{ active: legBye }"
-                x-on:click="toggleLegBye()">Lb</button>
-        <button type="button" class="btn btn-outline-danger" x-bind:class="{ active: wicket }"
-                x-on:click="wicket = !wicket">Wicket</button>
+                x-on:click="toggleNoBall()">No ball</button>
+        <button type="button" class="btn btn-outline-info" x-bind:class="{ active: bye }"
+                x-on:click="toggleBye()">Bye</button>
+        <button type="button" class="btn btn-outline-info" x-bind:class="{ active: legBye }"
+                x-on:click="toggleLegBye()">Leg bye</button>
     </div>
+    <button type="button" class="btn btn-outline-danger w-100 mb-1" x-bind:class="{ active: wicket }"
+            x-on:click="wicket = !wicket">Wicket</button>
     <div class="small text-muted mb-3" x-text="preview"></div>
 
     <div class="row g-2 mb-3">
@@ -78,74 +89,116 @@
                         x-text="r"></button>
             </div>
         </template>
-        <button type="button" class="btn btn-outline-secondary w-100 h-100" x-bind:disabled="busy || !lastBall"
-                x-on:click="undo()">
-            <span class="d-block">Undo</span>
-            <span class="d-block small" x-text="lastBall"></span>
-        </button>
+        <div class="col-3">
+            <button type="button" class="btn btn-outline-secondary w-100 h-100" x-bind:disabled="busy || !lastBall"
+                    x-on:click="undo()">
+                <span class="d-block">Undo</span>
+                <span class="d-block small" x-text="lastBall"></span>
+            </button>
+        </div>
     </div>
 
     <div class="alert alert-danger" x-show="message" x-text="message" style="display:none"></div>
-    <div class="alert alert-success" x-show="summary.isComplete" style="display:none">
-        Innings complete. Use Undo if the last ball was a mistake.
+
+    <div class="alert alert-success" x-show="active.isComplete" style="display:none">
+        <div class="fw-semibold" x-show="active.resultText" x-text="active.resultText"></div>
+        <div class="small">Use Undo if the last ball was a mistake.</div>
+        <button type="button" class="btn btn-success mt-2" x-show="canStartSecond" x-bind:disabled="busy"
+                x-on:click="startSecondInnings()">Start second innings</button>
     </div>
+
+    <form asp-action="ResetMatch" method="post" class="border-top pt-3 mt-4"
+          x-on:submit="if (!confirm('Delete every ball in this match and start over? This cannot be undone.')) $event.preventDefault()">
+        <input type="hidden" name="matchId" value="@Model.MatchId" />
+        <button type="submit" class="btn btn-outline-danger">Start match over</button>
+    </form>
 </div>
 
 @section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/axios.min.js"></script>
     <script>
-        // Sends the antiforgery token with every request from this page
-        const http = axios.create({
-            headers: {
-                RequestVerificationToken: document.querySelector('input[name="__RequestVerificationToken"]').value
-            }
-        });
-        
         document.addEventListener('alpine:init', () => {
+            // One axios instance that sends the antiforgery token with every request
+            const http = axios.create({
+                timeout: 10000,
+                headers: {
+                    RequestVerificationToken: document.querySelector('input[name="__RequestVerificationToken"]').value
+                }
+            });
+
             Alpine.data('scorer', () => ({
-                inningsId: @Model.InningsId,
                 oversLimit: @Model.OversLimit,
-                summary: @Json.Serialize(Model.Summary),
-                batters: @Json.Serialize(Model.Batters),
-                bowlers: @Json.Serialize(Model.Bowlers),
+                innings: @Json.Serialize(Model.Innings),
+                teams: @Json.Serialize(Model.Teams),
 
                 batsmanId: '',
                 bowlerId: '',
                 wide: false,
                 noBall: false,
-                legBye: false,
                 bye: false,
+                legBye: false,
                 wicket: false,
 
                 busy: false,
                 message: '',
 
-                get canScore() {
-                    return !this.busy && !this.summary.isComplete;
+                // The innings being scored is always the latest one
+                get active() { return this.innings[this.innings.length - 1]; },
+                get matchOver() { return this.innings.length === 2 && this.innings[1].isComplete; },
+                get canStartSecond() { return this.innings.length === 1 && this.innings[0].isComplete; },
+                get canScore() { return !this.busy && !this.active.isComplete; },
+                get lastBall() { return this.active.thisOver.at(-1) ?? ''; },
+
+                get matchTitle() { return this.teams[0].name + ' vs ' + this.teams[1].name; },
+
+                get batters() {
+                    return this.teams.find(t => t.id === this.active.battingTeamId)?.players ?? [];
                 },
-                get lastBall() {
-                    return this.summary.thisOver.at(-1) ?? '';
+                get bowlers() {
+                    return this.teams.find(t => t.id !== this.active.battingTeamId)?.players ?? [];
                 },
+
+                get needText() {
+                    if (this.active.target == null) return '';
+                    const need = this.active.target - this.active.totalRuns;
+                    const ballsLeft = this.oversLimit * 6 - this.active.legalBalls;
+                    return need <= 0 ? 'Target reached' : `Need ${need} from ${ballsLeft} balls`;
+                },
+
                 get preview() {
                     const tags = [];
                     if (this.wide) tags.push('Wide');
                     if (this.noBall) tags.push('No ball');
+                    if (this.bye) tags.push('Bye');
+                    if (this.legBye) tags.push('Leg bye');
                     if (this.wicket) tags.push('Wicket');
                     const what = (this.bye || this.legBye) ? 'tap the number of runs run' : 'tap the runs scored';
                     return (tags.length ? tags.join(' + ') : 'Normal delivery') + ': ' + what;
                 },
 
-                // A ball cannot be both a wide and a no-ball
-                toggleWide() { this.wide = !this.wide; if (this.wide) { this.noBall = false; this.legBye = false, this.bye = false; } },
-                toggleNoBall() { this.noBall = !this.noBall; if (this.noBall) { this.wide = false; } },
-                toggleBye() { this.bye = !this.bye; if (this.bye) { this.wide = false; this.legBye = false; } },
-                toggleLegBye() { this.legBye = !this.legBye; if (this.legBye) { this.wide = false; this.bye = false; } },
-
+                // Wide excludes no-ball, bye and leg bye. Bye excludes leg bye.
+                toggleWide() {
+                    this.wide = !this.wide;
+                    if (this.wide) { this.noBall = false; this.bye = false; this.legBye = false; }
+                },
+                toggleNoBall() {
+                    this.noBall = !this.noBall;
+                    if (this.noBall) this.wide = false;
+                },
+                toggleBye() {
+                    this.bye = !this.bye;
+                    if (this.bye) { this.legBye = false; this.wide = false; }
+                },
+                toggleLegBye() {
+                    this.legBye = !this.legBye;
+                    if (this.legBye) { this.bye = false; this.wide = false; }
+                },
 
                 async record(runs) {
                     if (!this.canScore) return;
 
-                    const ok = await this.post('/Scoring/RecordDelivery', {
-                        inningsId: this.inningsId,
+                    const data = await this.send('/Scoring/RecordDelivery', {
+                        inningsId: this.active.inningsId,
                         runsScored: runs,
                         isWide: this.wide,
                         isNoBall: this.noBall,
@@ -156,7 +209,8 @@
                         bowlerId: this.bowlerId ? Number(this.bowlerId) : null
                     });
 
-                    if (ok) {
+                    if (data) {
+                        this.replaceActive(data);
                         this.wide = false;
                         this.noBall = false;
                         this.bye = false;
@@ -166,10 +220,27 @@
                 },
 
                 async undo() {
-                    await this.post(`/Scoring/Undo?inningsId=${this.inningsId}`, null);
+                    const data = await this.send(`/Scoring/Undo?inningsId=${this.active.inningsId}`, null);
+                    if (data) this.replaceActive(data);
                 },
 
-                async post(url, body) {
+                async startSecondInnings() {
+                    if (!this.canStartSecond || this.busy) return;
+
+                    const data = await this.send(`/Scoring/StartSecondInnings?inningsId=${this.active.inningsId}`, null);
+                    if (data) {
+                        this.innings.push(data);
+                        this.batsmanId = '';   // the other team is batting now
+                        this.bowlerId = '';
+                    }
+                },
+
+                replaceActive(summary) {
+                    this.innings.splice(this.innings.length - 1, 1, summary);
+                },
+
+                // Returns the response data, or null if something went wrong (message is set)
+                async send(url, body) {
                     this.busy = true;
                     this.message = '';
                     try {
@@ -178,19 +249,18 @@
                         // An expired login cookie redirects to the login page
                         if (res.request?.responseURL?.includes('/Account/Login')) {
                             this.message = 'Your session expired. Please log in again.';
-                            return false;
+                            return null;
                         }
 
-                        this.summary = res.data;
-                        return true;
+                        return res.data;
                     } catch (err) {
                         if (err.response) {
-                            // The server answered with an error, such as our { error: "..." } responses
-                            this.message = err.response.data?.error ?? 'Something went wrong. The ball was not saved.';
+                            this.message = err.response.data?.error ?? 'Something went wrong. Nothing was saved.';
                         } else {
-                            this.message = 'Network error. The ball was not saved.';
+                            // No answer at all (offline or timed out): it may or may not have been saved
+                            this.message = 'Connection problem. Check the score before tapping again.';
                         }
-                        return false;
+                        return null;
                     } finally {
                         this.busy = false;
                     }
