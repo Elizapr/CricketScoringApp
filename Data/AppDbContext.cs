@@ -57,11 +57,12 @@ namespace CricketScoringApp.Data
 
             modelBuilder.Entity<Delivery>(entity =>
             {
-                // Delivery has two foreign keys to Player
+                // Delivery has three foreign keys to Player
                 entity.HasOne(d => d.Batsman).WithMany().HasForeignKey(d => d.BatsmanId).OnDelete(DeleteBehavior.Restrict);
                 entity.HasOne(d => d.Bowler).WithMany().HasForeignKey(d => d.BowlerId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(d => d.DismissalPlayer).WithMany().HasForeignKey(d => d.DismissalPlayerId).OnDelete(DeleteBehavior.Restrict);
+                entity.Property(d => d.DismissalType).HasConversion<string>(); // Store the type as a readable string eg: Bowled/Caught/Lbw etc
             });
-
         }
 
     }

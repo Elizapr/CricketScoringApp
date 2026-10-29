@@ -149,7 +149,7 @@ namespace CricketScoringApp.Services
         }
 
         // Creates innings 2 with the other team batting and returns its summary.
-        // Safe to call twice: if innings 2 already exists, its summary is returned instead.
+        // If innings 2 already exists, its summary is returned instead (It's safe to call twice)
         public async Task<InningsSummaryDTO> StartSecondInningsAsync(int inningsId)
         {
             var first = await LoadInnings(inningsId)
