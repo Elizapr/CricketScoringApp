@@ -9,38 +9,65 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/CricketScoringApp.styles.css" asp-append-version="true" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.3.1/css/bootstrap.min.css">
+    @* <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.3.1/css/bootstrap.min.css"> *@
     <script src="//code.jquery.com/jquery-3.3.1.slim.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.3.1/js/bootstrap.bundle.min.js"></script>
+    @* <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.3.1/js/bootstrap.bundle.min.js"></script> *@
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
     @await RenderSectionAsync("Styles", required: false)
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
 
 <body>
-    <header>
-        <partial name="_Navbar" />
-    </header>
-    @if (TempData["SuccessMessage"] is string successMessage)
-    {
-        <div class="success-toast" role="status" aria-live="polite" x-data="{ visible: true }"
-             x-init="setTimeout(() => visible = false, 4000)" x-show="visible" x-transition.opacity.duration.250ms>
-            <span>@successMessage</span>
-            <button type="button" class="success-toast__close" aria-label="Dismiss notification"
-                    x-on:click="visible = false">&times;</button>
-        </div>
-    }
-    <div class="container">
-        <main role="main" class="pb-3">
+    <div class="page-wrapper">
+        <header>
+            <partial name="_Navbar" />
+        </header>
+        @if (TempData["SuccessMessage"] is string successMessage)
+        {
+            <div class="success-toast" role="status" aria-live="polite" x-data="{ visible: true }"
+                 x-init="setTimeout(() => visible = false, 4000)" x-show="visible" x-transition.opacity.duration.250ms>
+                <span>@successMessage</span>
+                <button type="button" class="success-toast__close" aria-label="Dismiss notification"
+                        x-on:click="visible = false">&times;</button>
+            </div>
+        }
+        <main role="main" class="page-content">
             @RenderBody()
         </main>
+
+
+    
+        <footer class="community-footer">
+            <div class="container">
+                <div class="row align-items-center gy-3">
+                    <div class="col-md-8">
+                        <a class="footer-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                            Cricket Scorer &amp; Org
+                        </a>
+
+                        <p class="footer-tagline">
+                            Bringing Edmonton together through cricket.
+                        </p>
+                    </div>
+
+                    <div class="col-md-4 text-md-end">
+                        <a class="footer-link" asp-area="" asp-controller="Home" asp-action="Privacy">
+                            Privacy
+                        </a>
+                    </div>
+                </div>
+
+                <hr class="footer-divider" />
+
+                <div class="footer-bottom">
+                    &copy; @DateTime.Now.Year Cricket Scorer &amp; Org.
+                    All rights reserved.
+                </div>
+            </div>
+        </footer>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - CricketScoringApp - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
     <script src="https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/axios.min.js"></script>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

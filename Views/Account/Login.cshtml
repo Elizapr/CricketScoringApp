@@ -1,51 +1,96 @@
+
 @model CricketScoringApp.Models.Account.LoginViewModel
+
 @{
     ViewData["Title"] = "Log in";
     var returnUrl = ViewData["ReturnUrl"] as string;
 }
 
-<div class="d-flex align-items-center py-4 bg-body-tertiary">
-    <main class="form-signin w-100 m-auto">
-        <form asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" method="post" novalidate
-              x-data="loginForm()" x-on:submit="validate($event)">
-            @Html.AntiForgeryToken()
-            <h1 class="h3 mb-3 fw-normal">Please sign in</h1>
+<div class="account-page">
+    <div class="container">
+        <div class="account-header text-center">
+            <span class="account-eyebrow">CRICKET SCORER &amp; ORG</span>
+            <h1>Welcome Back</h1>
+            <p>Sign in to continue your cricket journey.</p>
+        </div>
 
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="account-card">
+            <form asp-controller="Account"
+                  asp-action="Login"
+                  asp-route-returnUrl="@returnUrl"
+                  method="post"
+                  novalidate
+                  x-data="loginForm()"
+                  x-on:submit="validate($event)">
 
-            <div class="form-floating mb-1">
-                <input asp-for="Email" class="form-control" placeholder="name@example.com" autocomplete="email"
-                       x-bind:class="{ 'is-invalid': errors.Email }" />
-                <label asp-for="Email"></label>
-            </div>
-            <div class="text-danger small mb-2" x-show="errors.Email" x-text="errors.Email" style="display:none"></div>
+                @Html.AntiForgeryToken()
 
-            <div class="form-floating mb-1">
-                <input asp-for="Password" class="form-control" placeholder="Password" autocomplete="current-password"
-                       x-bind:class="{ 'is-invalid': errors.Password }" />
-                <label asp-for="Password"></label>
-            </div>
-            <div class="text-danger small mb-2" x-show="errors.Password" x-text="errors.Password" style="display:none">
-            </div>
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
 
-            <div class="form-check text-start my-3">
-                <input asp-for="RememberMe" class="form-check-input" />
-                <label asp-for="RememberMe" class="form-check-label"></label>
-            </div>
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email"
+                           class="form-control"
+                           placeholder="name@example.com"
+                           autocomplete="email"
+                           x-bind:class="{ 'is-invalid': errors.Email }" />
 
-            <button class="btn btn-primary w-100 py-2" type="submit" x-bind:disabled="submitting">
-                <span x-show="!submitting">Log in</span>
-                <span x-show="submitting" style="display:none">Signing in...</span>
-            </button>
+                    <div class="text-danger small"
+                         x-show="errors.Email"
+                         x-text="errors.Email"
+                         style="display:none"></div>
 
-            <p class="mt-3 mb-0 text-center">
-                No account yet? <a asp-action="Register">Register</a>
-            </p>
-        </form>
-    </main>
+                    <span asp-validation-for="Email"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password"
+                           type="password"
+                           class="form-control"
+                           placeholder="Enter your password"
+                           autocomplete="current-password"
+                           x-bind:class="{ 'is-invalid': errors.Password }" />
+
+                    <div class="text-danger small"
+                         x-show="errors.Password"
+                         x-text="errors.Password"
+                         style="display:none"></div>
+
+                    <span asp-validation-for="Password"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input asp-for="RememberMe"
+                           class="form-check-input" />
+                    <label asp-for="RememberMe"
+                           class="form-check-label"></label>
+                </div>
+
+                <button class="btn account-submit w-100"
+                        type="submit"
+                        x-bind:disabled="submitting">
+                    <span x-show="!submitting">Log in</span>
+                    <span x-show="submitting" style="display:none">
+                        Signing in...
+                    </span>
+                </button>
+
+                <p class="account-switch text-center mb-0">
+                    Don't have an account?
+                    <a asp-controller="Account" asp-action="Register">
+                        Create an account
+                    </a>
+                </p>
+            </form>
+        </div>
+    </div>
 </div>
 
 @* @section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-    <script src="~/js/account-validation.js" asp-append-version="true"></script>
+    <script src="~/js/account-validation.js"
+            asp-append-version="true"></script>
 } *@
