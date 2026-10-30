@@ -19,5 +19,6 @@ namespace CricketScoringApp.Data.Entities
         public string NormalizedEmail { get; set; } = string.Empty;
 
         public string PasswordHash { get; set; } = string.Empty;
+        public string Role { get; set; } = "Scorer";
     }
 }

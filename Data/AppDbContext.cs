@@ -37,6 +37,8 @@ namespace CricketScoringApp.Data
             base.OnModelCreating(modelBuilder);
             modelBuilder.Entity<User>().HasIndex(u => u.UserName).IsUnique();
             modelBuilder.Entity<Account>().HasIndex(a => a.Email).IsUnique();
+            modelBuilder.Entity<Account>().Property(a => a.Role).HasMaxLength(20)
+                            .HasDefaultValue("Scorer");
             modelBuilder.Entity<Match>(entity =>
             {
                 // Two foreign keys in Match

@@ -21,6 +21,7 @@ public class Program
         builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
         {
             options.LoginPath = "/Account/Login";
+            options.AccessDeniedPath = "/Account/AccessDenied";
             // options.LogoutPath = "/Account/Logout";
         });
         builder.Services.AddHttpContextAccessor();
@@ -31,6 +32,7 @@ public class Program
         builder.Services.AddScoped<IAccountService, AccountService>();
         builder.Services.AddScoped<ScoringService>();
         builder.Services.AddScoped<SetupService>();
+        builder.Services.AddAntiforgery(options => options.HeaderName = "RequestVerificationToken");
 
         builder.Services.AddControllersWithViews(options =>
             {

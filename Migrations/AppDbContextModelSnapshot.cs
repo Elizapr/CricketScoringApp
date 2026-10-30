@@ -43,6 +43,13 @@ namespace CricketScoringApp.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("Scorer");
+
                     b.Property<string>("UserName")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -119,7 +126,7 @@ namespace CricketScoringApp.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("BattingTeamId")
+                    b.Property<int?>("BattingTeamId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("InningsNumber")
@@ -157,10 +164,10 @@ namespace CricketScoringApp.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("TeamAId")
+                    b.Property<int?>("TeamAId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("TeamBId")
+                    b.Property<int?>("TeamBId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Venue")
@@ -272,8 +279,7 @@ namespace CricketScoringApp.Migrations
                     b.HasOne("CricketScoringApp.Data.Entities.Team", "BattingTeam")
                         .WithMany()
                         .HasForeignKey("BattingTeamId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("CricketScoringApp.Data.Entities.Match", "Match")
                         .WithMany("Innings")
@@ -296,14 +302,12 @@ namespace CricketScoringApp.Migrations
                     b.HasOne("CricketScoringApp.Data.Entities.Team", "TeamA")
                         .WithMany()
                         .HasForeignKey("TeamAId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("CricketScoringApp.Data.Entities.Team", "TeamB")
                         .WithMany()
                         .HasForeignKey("TeamBId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("CreatedByUser");
 

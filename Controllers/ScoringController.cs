@@ -1,3 +1,4 @@
+using CricketScoringApp.Common;
 using CricketScoringApp.Dto;
 using CricketScoringApp.Models;
 using CricketScoringApp.Services;
@@ -6,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CricketScoringApp.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = AppRoles.AdminOrScorer)]
     public class ScoringController : Controller
     {
         private readonly ScoringService _scoring;

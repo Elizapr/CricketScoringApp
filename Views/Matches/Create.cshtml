@@ -10,7 +10,15 @@
     {
         <div class="alert alert-warning">
             You need at least two teams with players first.
-            <a asp-controller="Teams" asp-action="Index">Go to teams</a>
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-controller="Teams" asp-action="Index">Go to teams</a>
+            }
+            else
+            {
+                <span>Ask an admin to add them.</span>
+
+            }
         </div>
     }
     else

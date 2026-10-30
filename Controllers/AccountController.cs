@@ -1,5 +1,6 @@
 using System;
 using System.Security.Claims;
+using CricketScoringApp.Common;
 using CricketScoringApp.Data;
 using CricketScoringApp.Data.Entities;
 using CricketScoringApp.Dto;
@@ -11,6 +12,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace CricketScoringApp.Controllers
 {
@@ -57,7 +59,8 @@ namespace CricketScoringApp.Controllers
                 Email = model.Email,
                 Password = model.Password,
                 FirstName = model.FirstName,
-                LastName = model.LastName
+                LastName = model.LastName,
+                // Role = AppRoles.Scorer
             };
 
             var success = _accountService.Register(accountDto);
@@ -67,6 +70,8 @@ namespace CricketScoringApp.Controllers
                 ModelState.AddModelError(nameof(model.Email), "An account with this email already exists.");
                 return View(model);
             }
+            // The very first account on a fresh database becomes the Admin; everyone after that is a Scorer
+            // await PromoteFirstAccountAsync();
 
             return RedirectToAction("Index", "Home");
         }
@@ -114,6 +119,11 @@ namespace CricketScoringApp.Controllers
 
         private async Task SignInAsync(AccountDTO account, bool isPersistent)
         {
+            var role = await _dbContext.Accounts
+                                .Where(a => a.Id == account.Id)
+                                .Select(a => a.Role)
+                                .FirstOrDefaultAsync() ?? AppRoles.Scorer;
+
             var claims = new[]
             {
             new Claim(ClaimTypes.NameIdentifier, account.Id.ToString()),
@@ -121,6 +131,7 @@ namespace CricketScoringApp.Controllers
             new Claim(ClaimTypes.GivenName, account.FirstName),
             new Claim(ClaimTypes.Surname, account.LastName),
             new Claim(ClaimTypes.Email, $"{account.Email}".Trim()),
+            new Claim(ClaimTypes.Role, role),
             };
             var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
             var principal = new ClaimsPrincipal(identity);
@@ -130,6 +141,12 @@ namespace CricketScoringApp.Controllers
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 principal,
                 properties);
+        }
+
+        [HttpGet]
+        public IActionResult AccessDenied()
+        {
+            return View();
         }
 
         [HttpPost]
@@ -146,6 +163,16 @@ namespace CricketScoringApp.Controllers
                 ? LocalRedirect(returnUrl!)
                 : RedirectToAction("Index", "Home");
         }
+
+        // private async Task PromoteFirstAccountAsync()
+        // {
+        //     // If only one account exists, it is the one that was just created
+        //     if (await _dbContext.Accounts.CountAsync() != 1) return;
+
+        //     var account = await _dbContext.Accounts.FirstAsync();
+        //     account.Role = AppRoles.Admin;
+        //     await _dbContext.SaveChangesAsync();
+        // }
 
     }
 }

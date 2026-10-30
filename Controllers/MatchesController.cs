@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using CricketScoringApp.Common;
 using CricketScoringApp.Models;
 using CricketScoringApp.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -10,7 +11,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace CricketScoringApp.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = AppRoles.AdminOrScorer)]
     [AutoValidateAntiforgeryToken]
     public class MatchesController : Controller
     {

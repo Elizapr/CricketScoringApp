@@ -1,3 +1,4 @@
+@using System.Security.Claims
 @{
     var usercontext = ViewData["WebUserContext"] as CricketScoringApp.Dto.WebUserContext;
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
@@ -15,7 +16,6 @@
         <span class="brand-text ms-2">
             <span class="brand-accent">Cricket</span> Scorer & Org
         </span>
-        
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#cricketNavbar"
                 aria-controls="cricketNavbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,43 +42,58 @@
 
                 @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <li class="nav-item"><a
-                        class="nav-link @(currentController == "Teams" && currentAction == "Index" ? "active" : "")"
-                        asp-controller="Teams" asp-action="Index">Teams</a></li>
-                        <li class="nav-item"><a
-                            class="nav-link @(currentController == "Matches" && currentAction == "Create" ? "active" : "")"
-                            asp-controller="Matches" asp-action="Create">New match</a></li>
-                            <li class="nav-item"><a
-                                class="nav-link @(currentController == "Scoring" && currentAction == "Score" ? "active" : "")"
-                                asp-controller="Scoring" asp-action="Score">Score</a></li>
-                                <li class="nav-item">
-                                    <span class="nav-link company-user">
-                                        @User.Identity.Name
-                                    </span>
-                                </li>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Teams" && currentAction == "Index" ? "active" : "")"
+                               asp-controller="Teams" asp-action="Index">Teams</a>
+                        </li>
+                    }
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Matches" && currentAction == "Create" ? "active" : "")"
+                           asp-controller="Matches" asp-action="Create">New match</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Scoring" && currentAction == "Score" ? "active" : "")"
+                           asp-controller="Scoring" asp-action="Score">Score</a>
+                    </li>
+                    <li class="nav-item company-user-container">
+                        <span class="company-user-role">
+                            @User.Identity?.Name
+                        </span>
 
-                                <li class="nav-item">
-                                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                        <button type="submit" class="btn company-nav-button">
-                                            Log out
-                                        </button>
-                                    </form>
-                                </li>
-                            }
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <span class="company-role">Admin</span>
+                        }
+                        else
+                        {
+                            <span class="company-role">Scorer</span>
+                        }
+                    </li>
+
+                    <li class="nav-item">
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                            <button type="submit" class="btn company-nav-button">
+                                Log out
+                            </button>
+                        </form>
+                    </li>
+                }
                 else
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link @(currentController == "Account" && currentAction == "Register" ? "active" : "")"
-                                       asp-area="" asp-controller="Account" asp-action="Register">Register</a>
-                                </li>
+                {
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "Account" && currentAction == "Register" ? "active" : "")"
+                           asp-area="" asp-controller="Account" asp-action="Register">Register</a>
+                    </li>
 
-                                <li class="nav-item ms-lg-2">
-                                    <a class="btn company-nav-button @(currentController == "Account" && currentAction == "Login" ? "active" : "")"
-                                       asp-area="" asp-controller="Account" asp-action="Login">Login</a>
-                                </li>
-                            }
+                    <li class="nav-item ms-lg-2">
+                        <a class="btn company-nav-button @(currentController == "Account" && currentAction == "Login" ? "active" : "")"
+                           asp-area="" asp-controller="Account" asp-action="Login">Login</a>
+                    </li>
+                }
 
-                        </ul>
-                    </div>
-                </div>
-            </nav>
+            </ul>
+        </div>
+    </div>
+</nav>
