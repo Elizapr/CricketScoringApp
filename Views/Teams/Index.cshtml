@@ -1,0 +1,37 @@
+@model List<CricketScoringApp.Models.TeamPlayersViewModel>
+@{
+    ViewData["Title"] = "Teams";
+}
+
+<div class="container py-4" style="max-width: 640px">
+    <h1 class="display-6 fw-bold mb-2">Teams</h1>
+
+    @if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+
+    <form asp-action="Create" method="post" class="d-flex gap-2 mb-4" x-data="{ busy: false }"
+          x-on:submit="busy = true">
+        <input name="name" class="form-control" placeholder="New team name" maxlength="50" required />
+        <button type="submit" class="btn btn-primary account-submit w-50" x-bind:disabled="busy">Add Team</button>
+    </form>
+
+    @if (Model.Count == 0)
+    {
+        <p class="text-muted">No teams yet. Add your first team above.</p>
+    }
+
+    <div class="list-group">
+        @foreach (var t in Model)
+        {
+            <a class="list-group-item list-group-item-action d-flex justify-content-between" asp-action="Players"
+               asp-route-id="@t.Id">
+                <span>@t.Name</span>
+                <span class="text-muted small">@t.Players.Count players</span>
+            </a>
+        }
+    </div>
+
+    <a class="btn btn-success account-submit w-100 mt-4" asp-controller="Matches" asp-action="Create">Create a match</a>
+</div>

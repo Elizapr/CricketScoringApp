@@ -11,7 +11,7 @@ namespace CricketScoringApp.Data.Entities
         public int MatchId { get; set; }
         public Match? Match { get; set; }
         public int InningsNumber { get; set; }   // 1 or 2
-        public int BattingTeamId { get; set; }
+        public int? BattingTeamId { get; set; }
         public Team? BattingTeam { get; set; }
         public List<Delivery> Deliveries { get; set; } = new();
     }

@@ -23,8 +23,8 @@ namespace CricketScoringApp.Data.Entities
         public int? BowlerId { get; set; }
         public Player? Bowler { get; set; }
         public DismissalType? DismissalType { get; set; }
-        public int? DismissalPlayerId { get; set; }
-        public Player? DismissalPlayer { get; set; }
+        public int? DismissedPlayerId { get; set; }
+        public Player? DismissedPlayer { get; set; }
 
     }
 }

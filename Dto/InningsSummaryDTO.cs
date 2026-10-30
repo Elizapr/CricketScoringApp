@@ -9,7 +9,7 @@ namespace CricketScoringApp.Dto
     {
         public int InningsId { get; set; }
         public int InningsNumber { get; set; }
-        public int BattingTeamId { get; set; }
+        public int? BattingTeamId { get; set; }
         public string BattingTeam { get; set; } = string.Empty;
         public int TotalRuns { get; set; }
         public int Wickets { get; set; }
@@ -22,5 +22,6 @@ namespace CricketScoringApp.Dto
                  */
         public string Overs => $"{LegalBalls / 6}.{LegalBalls % 6}";
         public List<string> ThisOver { get; set; } = new();
+        public List<int> OutPlayerIds { get; set; } = new();
     }
 }

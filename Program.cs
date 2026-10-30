@@ -30,6 +30,7 @@ public class Program
         builder.Services.AddScoped<IPasswordHasher<Account>, PasswordHasher<Account>>();
         builder.Services.AddScoped<IAccountService, AccountService>();
         builder.Services.AddScoped<ScoringService>();
+        builder.Services.AddScoped<SetupService>();
 
         builder.Services.AddControllersWithViews(options =>
             {

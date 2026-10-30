@@ -9,7 +9,7 @@ namespace CricketScoringApp.Models
     {
         public int InningsId { get; set; }
         public int InningsNumber { get; set; }
-        public int BattingTeamId { get; set; }
+        public int? BattingTeamId { get; set; }
         public string BattingTeam { get; set; } = string.Empty;
         public int TotalRuns { get; set; }
         public int Wickets { get; set; }
@@ -27,6 +27,6 @@ namespace CricketScoringApp.Models
          * eg: TotalRuns = 45; LegalBalls = 30; Calculation = 9 i.e. (45*6)/30 = 9.0000 before rounding
          */
         public double RunRate => LegalBalls == 0 ? 0 : Math.Round(TotalRuns * 6.0 / LegalBalls, 2);
-
+        public List<int> OutPlayerIds { get; set; } = new();
     }
 }

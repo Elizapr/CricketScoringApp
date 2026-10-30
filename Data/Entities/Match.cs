@@ -8,9 +8,9 @@ namespace CricketScoringApp.Data.Entities
     public class Match
     {
         public int Id { get; set; }
-        public int TeamAId { get; set; }
+        public int? TeamAId { get; set; }
         public Team? TeamA { get; set; }
-        public int TeamBId { get; set; }
+        public int? TeamBId { get; set; }
         public Team? TeamB { get; set; }
         public DateTime MatchDate { get; set; }
         public int OversLimit { get; set; }

@@ -1,0 +1,37 @@
+@model CricketScoringApp.Models.TeamPlayersViewModel
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="container py-4" style="max-width: 640px">
+    <a asp-action="Index" class="small text-decoration-none">&larr; All teams</a>
+    <h1 class="display-6 fw-bold mb-2">@Model.Name</h1>
+
+    @if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+
+    <form asp-action="AddPlayers" method="post" class="mb-4" x-data="{ busy: false }" x-on:submit="busy = true">
+        <input type="hidden" name="teamId" value="@Model.Id" />
+        <label class="form-label" for="names">Add players (one name per line)</label>
+        <textarea id="names" name="names" class="form-control mb-2" rows="5"></textarea>
+        <button type="submit" class="btn btn-primary account-submit w-100" x-bind:disabled="busy">Add players</button>
+    </form>
+
+    <h2 class="h5">Players (@Model.Players.Count)</h2>
+    <ul class="list-group">
+        @foreach (var p in Model.Players)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                @p.Name
+                <form asp-action="RemovePlayer" method="post"
+                      x-on:submit="if (!confirm('Remove this player?')) $event.preventDefault()">
+                    <input type="hidden" name="teamId" value="@Model.Id" />
+                    <input type="hidden" name="playerId" value="@p.Id" />
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                </form>
+            </li>
+        }
+    </ul>
+</div>

@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using CricketScoringApp.Dto;
 
 namespace CricketScoringApp.Models
@@ -21,7 +17,9 @@ namespace CricketScoringApp.Models
                 IsLegBye = vm.IsLegBye,
                 IsWicket = vm.IsWicket,
                 BatsmanId = vm.BatsmanId,
-                BowlerId = vm.BowlerId
+                BowlerId = vm.BowlerId,
+                DismissalType = vm.DismissalType,
+                DismissedPlayerId = vm.DismissedPlayerId,
             };
         }
 
@@ -38,7 +36,8 @@ namespace CricketScoringApp.Models
                 Wickets = dto.Wickets,
                 LegalBalls = dto.LegalBalls,
                 IsComplete = dto.IsComplete,
-                ThisOver = dto.ThisOver
+                ThisOver = dto.ThisOver,
+                OutPlayerIds = dto.OutPlayerIds,
             };
         }
 
@@ -67,6 +66,16 @@ namespace CricketScoringApp.Models
             // Summary = dto.Summary.ToViewModel(),
             // Batters = dto.Batters.Select(p => new PlayerOptionViewModel { Id = p.Id, Name = p.Name }).ToList(),
             // Bowlers = dto.Bowlers.Select(p => new PlayerOptionViewModel { Id = p.Id, Name = p.Name }).ToList()
+        };
+
+        public static MatchChoiceViewModel ToViewModel(this MatchChoiceDTO dto) => new()
+        {
+            MatchId = dto.MatchId,
+            TeamA = dto.TeamA,
+            TeamB = dto.TeamB,
+            Venue = dto.Venue,
+            MatchDate = dto.MatchDate,
+            Status = dto.Status
         };
     }
 }

@@ -1,0 +1,60 @@
+@model CricketScoringApp.Models.MatchCreateViewModel
+@{
+    ViewData["Title"] = "Create match";
+}
+
+<div class="container py-4" style="max-width: 560px">
+    <h1 class="h3 display-6 fw-bold mb-3">Create a match</h1>
+
+    @if (Model.Teams.Count < 2)
+    {
+        <div class="alert alert-warning">
+            You need at least two teams with players first.
+            <a asp-controller="Teams" asp-action="Index">Go to teams</a>
+        </div>
+    }
+    else
+    {
+        <form asp-action="Create" method="post" x-data="{ busy: false }" x-on:submit="busy = true">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="TeamAId" class="form-label"></label>
+                <select asp-for="TeamAId" asp-items="Model.Teams" class="form-select">
+                    <option value="">Select team</option>
+                </select>
+                <span asp-validation-for="TeamAId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TeamBId" class="form-label"></label>
+                <select asp-for="TeamBId" asp-items="Model.Teams" class="form-select">
+                    <option value="">Select team</option>
+                </select>
+                <span asp-validation-for="TeamBId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="OversLimit" class="form-label"></label>
+                <input asp-for="OversLimit" type="number" min="1" max="50" class="form-control" />
+                <span asp-validation-for="OversLimit" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Venue" class="form-label"></label>
+                <input asp-for="Venue" class="form-control" maxlength="100" />
+                <span asp-validation-for="Venue" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MatchDate" class="form-label"></label>
+                <input asp-for="MatchDate" type="date" class="form-control" />
+                <span asp-validation-for="MatchDate" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary account-submit w-100" x-bind:disabled="busy">
+                Create Match and Start Scoring
+            </button>
+        </form>
+    }
+</div>

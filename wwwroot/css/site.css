@@ -474,10 +474,26 @@ select.form-control {
   color: #f4511e;
 }
 
+.brand-text {
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.brand-accent {
+  color: #f4511e;
+}
+
 .company-navbar .navbar-nav .nav-link {
   color: #fff;
   padding: 10px 14px;
   transition: color 0.2s ease;
+}
+
+.company-navbar .nav-link.active {
+  color: #f4511e;
+  font-weight: 600;
 }
 
 .company-navbar .navbar-nav .nav-link:hover,
@@ -875,6 +891,15 @@ select.form-control {
   background-color: #fff;
   border-radius: 6px;
 }
+.company-navbar .navbar-brand-text {
+  display: inline-flex;
+  align-items: center;
+  background-color: #26352d;
+  color: #fff;
+  padding: 5px 10px;
+  margin-right: 1.5rem;
+  border-radius: 6px;
+}
 
 .navbar-logo {
   display: block;
@@ -974,4 +999,27 @@ body {
 .community-footer {
   flex-shrink: 0;
   width: 100%;
+}
+
+/* View/Scoring/Select  page */
+.list-group-item-action:hover {
+  color: #f4511e;
+  border-color: #f4511e;
+}
+
+/* Match result toast */
+.match-toast-header {
+  color: #fff;
+  background-color: #222;
+  border-bottom: 3px solid #f4511e;
+}
+
+.match-toast-header strong {
+  font-weight: 600;
+}
+
+.toast-body {
+  padding: 1rem;
+  color: #333;
+  font-size: 0.95rem;
 }

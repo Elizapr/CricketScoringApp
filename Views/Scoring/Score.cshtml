@@ -65,6 +65,7 @@
             </select>
         </div>
     </div>
+    <div class="small text-danger mb-2" x-show="hint && !active.isComplete" x-text="hint" style="display:none"></div>
 
     <div class="btn-group w-100 mb-2" role="group">
         <button type="button" class="btn btn-outline-warning" x-bind:class="{ active: wide }"
@@ -78,6 +79,29 @@
     </div>
     <button type="button" class="btn btn-outline-danger w-100 mb-1" x-bind:class="{ active: wicket }"
             x-on:click="wicket = !wicket">Wicket</button>
+    <div class="row g-2 mb-2" x-show="wicket" style="display:none">
+        <div class="col-sm-6">
+            <label class="form-label small mb-1" for="how">How out?</label>
+            <select id="how" class="form-select" x-model="dismissalType">
+                <option value="">Select</option>
+                <option value="Bowled">Bowled</option>
+                <option value="Caught">Caught</option>
+                <option value="Lbw">LBW</option>
+                <option value="RunOut">Run out</option>
+                <option value="Stumped">Stumped</option>
+                <option value="HitWicket">Hit wicket</option>
+            </select>
+        </div>
+        <div class="col-sm-6" x-show="dismissalType === 'RunOut'" style="display:none">
+            <label class="form-label small mb-1" for="who">Who is out?</label>
+            <select id="who" class="form-select" x-model="dismissedId">
+                <option value="">Batter on strike</option>
+                <template x-for="p in batters" x-bind:key="p.id">
+                    <option x-bind:value="p.id" x-text="p.name"></option>
+                </template>
+            </select>
+        </div>
+    </div>
     <div class="small text-muted mb-3" x-text="preview"></div>
 
     <div class="row g-2 mb-3">
@@ -112,6 +136,19 @@
         <input type="hidden" name="matchId" value="@Model.MatchId" />
         <button type="submit" class="btn btn-outline-danger">Start match over</button>
     </form>
+    <div class="toast-container position-fixed start-50 translate-middle-x p-3" style="top: 5rem; z-index: 1090;">
+        <div x-ref="matchResultToast" class="toast border-0 shadow" role="status" aria-live="polite" aria-atomic="true">
+            <div class="toast-header match-toast-header">
+                <strong class="me-auto">Match result</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close">
+                </button>
+            </div>
+            <div class="toast-body d-flex flex-column align-items-center text-center gap-2">
+                <i class="fa fa-3x" x-bind:class="matchResultIcon" aria-hidden="true"></i>
+                <strong><span class="mb-0" x-text="matchResult"></span></strong>
+            </div>
+        </div>
+    </div>
 </div>
 
 @section Scripts {
@@ -138,21 +175,49 @@
                 bye: false,
                 legBye: false,
                 wicket: false,
+                dismissalType: '',
+                dismissedId: '',
 
                 busy: false,
                 message: '',
+                matchResult: '',
+                matchResultShown: false,
+                showMatchResult() {
+                    const [first, second] = this.innings;
+                    if (first.totalRuns === second.totalRuns) {
+                        this.matchResult = 'Match tied.';
+                        this.matchResultIcon = 'fa-handshake-o text-warning';
+                    } else {
+                        const winner = second.totalRuns > first.totalRuns ? second : first;
+                        this.matchResult = `Congratulations!! ${winner.battingTeam} wins!`;
+                        this.matchResultIcon = 'fa-trophy text-warning';
+                    }
+                    bootstrap.Toast.getOrCreateInstance(this.$refs.matchResultToast).show();
+                },
 
                 // The innings being scored is always the latest one
                 get active() { return this.innings[this.innings.length - 1]; },
                 get matchOver() { return this.innings.length === 2 && this.innings[1].isComplete; },
                 get canStartSecond() { return this.innings.length === 1 && this.innings[0].isComplete; },
-                get canScore() { return !this.busy && !this.active.isComplete; },
+                get canScore() {
+                    return !this.busy && !this.active.isComplete && !this.hint;;
+                },
                 get lastBall() { return this.active.thisOver.at(-1) ?? ''; },
 
                 get matchTitle() { return this.teams[0].name + ' vs ' + this.teams[1].name; },
 
                 get batters() {
-                    return this.teams.find(t => t.id === this.active.battingTeamId)?.players ?? [];
+                    const players = this.teams.find(t => t.id === this.active.battingTeamId)?.players ?? [];
+                    return players.filter(p => !this.active.outPlayerIds.includes(p.id));   // dismissed batters are gone
+                    @* return this.teams.find(t => t.id === this.active.battingTeamId)?.players ?? []; *@
+
+                                                                                                                                                                                                                                                                                                                                                                                        },
+                // What is still missing before a ball can be recorded
+                get hint() {
+                    if (!this.batsmanId) return 'Select the batter on strike.';
+                    if (!this.bowlerId) return 'Select the bowler.';
+                    if (this.wicket && !this.dismissalType) return 'Select how the batter got out.';
+                    return '';
                 },
                 get bowlers() {
                     return this.teams.find(t => t.id !== this.active.battingTeamId)?.players ?? [];
@@ -206,16 +271,31 @@
                         isLegBye: this.legBye,
                         isWicket: this.wicket,
                         batsmanId: this.batsmanId ? Number(this.batsmanId) : null,
-                        bowlerId: this.bowlerId ? Number(this.bowlerId) : null
+                        bowlerId: this.bowlerId ? Number(this.bowlerId) : null,
+                        dismissalType: this.wicket ? this.dismissalType : null,
+                        dismissedPlayerId: this.wicket && this.dismissalType === 'RunOut' && this.dismissedId
+                            ? Number(this.dismissedId) : null
                     });
 
                     if (data) {
+                        const wasMatchOver = this.matchOver;
                         this.replaceActive(data);
+
+                        if (!wasMatchOver && this.matchOver && !this.matchResultShown) {
+                            this.matchResultShown = true;
+                            this.showMatchResult();
+                        }
                         this.wide = false;
                         this.noBall = false;
                         this.bye = false;
                         this.legBye = false;
                         this.wicket = false;
+                        this.dismissalType = '';
+                        this.dismissedId = '';
+
+                        
+                        // A dismissed batter has left the list, so ask for the next batter
+                        if (this.active.outPlayerIds.includes(Number(this.batsmanId))) this.batsmanId = '';
                     }
                 },
 

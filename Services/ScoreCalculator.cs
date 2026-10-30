@@ -39,7 +39,11 @@ namespace CricketScoringApp.Services
             Wickets = Wickets(innings),
             LegalBalls = LegalBalls(innings),
             IsComplete = IsComplete(innings),
-            ThisOver = ThisOver(innings)
+            ThisOver = ThisOver(innings),
+            OutPlayerIds = innings.Deliveries
+                .Where(d => d.IsWicket && d.DismissedPlayerId != null)
+                .Select(d => d.DismissedPlayerId!.Value)
+                .ToList()
         };
         private static List<string> ThisOver(Innings innings)
         {

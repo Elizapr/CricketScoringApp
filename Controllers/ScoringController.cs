@@ -17,9 +17,14 @@ namespace CricketScoringApp.Controllers
 
         // /Scoring/Score/1
         [HttpGet]
-        public async Task<IActionResult> Score(int id)
+        public async Task<IActionResult> Score(int? id)
         {
-            var page = await _scoring.GetScorerPageAsync(id);
+            if (id == null)
+            {
+                var matches = (await _scoring.GetMatchChoicesAsync()).Select(m => m.ToViewModel()).ToList();
+                return View("Select", matches);
+            }
+            var page = await _scoring.GetScorerPageAsync(id.Value);
             if (page == null) return NotFound();
             if (page.Innings.Count == 0) return NotFound("This match has no innings yet.");
 

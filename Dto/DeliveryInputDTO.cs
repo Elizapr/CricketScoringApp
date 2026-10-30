@@ -16,5 +16,7 @@ namespace CricketScoringApp.Dto
         public bool IsWicket { get; set; }
         public int? BatsmanId { get; set; }
         public int? BowlerId { get; set; }
+        public string? DismissalType { get; set; }
+        public int? DismissedPlayerId { get; set; }
     }
 }

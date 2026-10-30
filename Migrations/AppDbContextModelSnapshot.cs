@@ -70,11 +70,11 @@ namespace CricketScoringApp.Migrations
                     b.Property<int?>("BowlerId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int?>("DismissalPlayerId")
-                        .HasColumnType("INTEGER");
-
                     b.Property<string>("DismissalType")
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("DismissedPlayerId")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("InningsId")
                         .HasColumnType("INTEGER");
@@ -106,7 +106,7 @@ namespace CricketScoringApp.Migrations
 
                     b.HasIndex("BowlerId");
 
-                    b.HasIndex("DismissalPlayerId");
+                    b.HasIndex("DismissedPlayerId");
 
                     b.HasIndex("InningsId");
 
@@ -247,9 +247,9 @@ namespace CricketScoringApp.Migrations
                         .HasForeignKey("BowlerId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("CricketScoringApp.Data.Entities.Player", "DismissalPlayer")
+                    b.HasOne("CricketScoringApp.Data.Entities.Player", "DismissedPlayer")
                         .WithMany()
-                        .HasForeignKey("DismissalPlayerId")
+                        .HasForeignKey("DismissedPlayerId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("CricketScoringApp.Data.Entities.Innings", "Innings")
@@ -262,7 +262,7 @@ namespace CricketScoringApp.Migrations
 
                     b.Navigation("Bowler");
 
-                    b.Navigation("DismissalPlayer");
+                    b.Navigation("DismissedPlayer");
 
                     b.Navigation("Innings");
                 });

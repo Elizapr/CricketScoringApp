@@ -20,9 +20,10 @@ namespace CricketScoringApp.Services
         private Task<Innings?> LoadInnings(int inningsId)
         {
             return _context.Innings
-            .Include(i => i.Match)
             .Include(i => i.BattingTeam)
             .Include(i => i.Deliveries)
+            .Include(i => i.Match).ThenInclude(m => m!.Innings).ThenInclude(x => x.Deliveries)
+            .Include(i => i.Match).ThenInclude(m => m!.Innings).ThenInclude(x => x.BattingTeam)
             .FirstOrDefaultAsync(i => i.Id == inningsId);
         }
 
@@ -34,6 +35,8 @@ namespace CricketScoringApp.Services
             {
                 throw new InvalidOperationException("Innings is already complete.");
             }
+            var (dismissedId, dismissalType) = await ValidatePlayersAsync(innings, input);
+
             var legalBalls = ScoreCalculator.LegalBalls(innings);
 
             var delivery = new Delivery
@@ -48,13 +51,68 @@ namespace CricketScoringApp.Services
                 IsLegBye = input.IsLegBye,
                 IsWicket = input.IsWicket,
                 BatsmanId = input.BatsmanId,
-                BowlerId = input.BowlerId
+                BowlerId = input.BowlerId,
+                DismissalType = dismissalType,
+                DismissedPlayerId = dismissedId
             };
 
             innings.Deliveries.Add(delivery);
             UpdateMatchStatus(innings);
             await _context.SaveChangesAsync();
             return ScoreCalculator.BuildSummary(innings);
+        }
+
+        private async Task<(int?, DismissalType?)> ValidatePlayersAsync(Innings innings, DeliveryInputDTO input)
+        {
+            var match = innings.Match!;
+            var bowlingTeamId = innings.BattingTeamId == match.TeamAId ? match.TeamBId : match.TeamAId;
+
+            var outIds = innings.Deliveries
+                .Where(d => d.IsWicket && d.DismissedPlayerId != null)
+                .Select(d => d.DismissedPlayerId!.Value)
+                .ToHashSet(); // ToHashSet() gives unique values as result
+
+            var batter = await FindPlayer(input.BatsmanId, "Select the batter on Strike.");
+            CheckCanBat(batter, innings, outIds);
+
+            var bowler = await FindPlayer(input.BowlerId, "Select the bowler.");
+            if (bowler.TeamId != bowlingTeamId)
+                throw new InvalidOperationException($"{bowler.Name} is not in the fielding team.");
+
+            if (!input.IsWicket)
+                return (null, null);
+
+            if (!Enum.TryParse<DismissalType>(input.DismissalType, ignoreCase: true, out var type)
+                || !Enum.IsDefined(type))
+            {
+                throw new InvalidOperationException("Select how the batter got out.");
+            }
+
+            // Only a run out can dismiss someone other than the batter on strike
+            var dismissed = batter;
+            if (type == DismissalType.RunOut && input.DismissedPlayerId is int playerId)
+            {
+                dismissed = await FindPlayer(playerId, "Select who is out.");
+            }
+
+            CheckCanBat(dismissed, innings, outIds);
+
+            return (dismissed.Id, type);
+        }
+
+        private static void CheckCanBat(Player player, Innings innings, HashSet<int> outIds)
+        {
+            if (player.TeamId != innings.BattingTeamId)
+                throw new InvalidOperationException($"{player.Name} is not batting or in the batting team.");
+            if (outIds.Contains(player.Id))
+                throw new InvalidOperationException($"{player.Name} is already out.");
+        }
+
+        private async Task<Player> FindPlayer(int? id, string missingMessage)
+        {
+            if (id == null) throw new InvalidOperationException(missingMessage);
+            return await _context.Players.FindAsync(id.Value)
+                ?? throw new InvalidOperationException(missingMessage);
         }
 
         public async Task<InningsSummaryDTO?> UndoLastDeliveryAsync(int inningsId)
@@ -83,7 +141,7 @@ namespace CricketScoringApp.Services
 
             // var teamNames = await _context.Teams
             //     .AsNoTracking()
-            //     .Where(t => t.Id == match.TeamAId || t.Id == match.TeamBId) // This tells EF-Core not to track the returned entities for changes in the database. Eg. For read-only queries
+            //     .Where(t => t.Id == match.TeamAId || t.Id == match.TeamBId) 
             //     .ToDictionaryAsync(t => t.Id, t => t.Name); // This returns a dictionary of Id => Name i.e team's ID as the key and its name as the value. [1, "Team 1"], [2, "Team 2"]
 
             var match = await _context.Matches
@@ -95,7 +153,7 @@ namespace CricketScoringApp.Services
 
             if (match == null) return null;
             var players = await _context.Players
-                .AsNoTracking()
+                .AsNoTracking() // This tells EF-Core not to track the returned entities for changes in the database. Eg. For read-only queries
                 .Where(p => p.TeamId == match.TeamAId || p.TeamId == match.TeamBId)
                 .OrderBy(p => p.Id)
                 .ToListAsync();
@@ -198,6 +256,31 @@ namespace CricketScoringApp.Services
             match.Status = MatchStatus.Scheduled;
             await _context.SaveChangesAsync();
             return true;
+        }
+
+        // Matches for the "choose a match to score" page: live first, then newest
+        public async Task<List<MatchChoiceDTO>> GetMatchChoicesAsync()
+        {
+            var matches = await _context.Matches
+                .AsNoTracking()
+                .Include(m => m.TeamA)
+                .Include(m => m.TeamB)
+                .ToListAsync();
+
+            return matches
+                .OrderBy(m => m.Status == MatchStatus.Live ? 0 : 1)
+                .ThenByDescending(m => m.MatchDate)
+                .ThenByDescending(m => m.Id)
+                .Select(m => new MatchChoiceDTO
+                {
+                    MatchId = m.Id,
+                    TeamA = m.TeamA!.Name,
+                    TeamB = m.TeamB!.Name,
+                    Venue = m.Venue,
+                    MatchDate = m.MatchDate,
+                    Status = m.Status.ToString()
+                })
+                .ToList();
         }
     }
 }
